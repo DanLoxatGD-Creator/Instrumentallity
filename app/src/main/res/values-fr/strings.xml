@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">Arrangement</string>
+    <string name="nav_piano_roll">Piano Roll</string>
+    <string name="nav_drums">Batterie</string>
+    <string name="nav_mixer">Mixeur</string>
+    <string name="nav_patcher">Patcher</string>
+    <string name="nav_visualizer">Visualiseur</string>
+    <string name="nav_song_maker">Chanson</string>
+    <string name="nav_browser">Navigateur</string>
+    <string name="nav_ai_master">Master IA</string>
+    <string name="nav_settings">Paramètres</string>
+    <string name="transport_play">Lecture</string>
+    <string name="transport_stop">Arrêt</string>
+    <string name="transport_record">Enreg.</string>
+    <string name="transport_loop">Boucle</string>
+    <string name="transport_metronome">Métronome</string>
+    <string name="transport_save">Sauver</string>
+    <string name="transport_cloud_save">Cloud</string>
+    <string name="transport_export">Exporter</string>
+    <string name="ai_firebase_notice">Mastering IA Gemini actif via Firebase AI Logic. Analyse vos pistes, instruments et dynamique pour régler égaliseur, compresseur et limiteur.</string>
+    <string name="cloud_firebase_notice">Synchronisation Cloud Firebase et co-production en direct actives. Vos projets sont sauvegardés entre appareils en temps réel.</string>
+    <string name="settings_title">Paramètres Studio &amp; Matériel</string>
+    <string name="settings_theme">Thème Personnalisé</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_latency">Moteur Audio &amp; Latence</string>
+    <string name="settings_midi">Contrôleurs MIDI &amp; Interfaces</string>
+    <string name="settings_license">Code fermé (Tous droits réservés)</string>
+    <string name="mic_permission_rationale">L\'autorisation du microphone est requise pour l\'enregistrement multipiste.</string>
+    <string name="grant_permission">Autoriser Micro</string>
+</resources>

@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private studio user profile for Instrumentallity DAW preferences and identity.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Producer display name."
+        },
+        "preferredStyle": {
+          "type": "string",
+          "description": "Optional preferred AI mastering target loudness style."
+        },
+        "username": {
+          "type": "string",
+          "description": "Optional customizable producer username handle."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Optional producer profile bio (up to 240 chars)."
+        },
+        "pronouns": {
+          "type": "string",
+          "description": "Optional producer pronouns (up to 40 chars)."
+        },
+        "usernameFontKey": {
+          "type": "string",
+          "description": "Selected username typography preset key from Readex Pro or Montserrat families."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "CloudDawProject": {
+      "title": "CloudDawProject",
+      "description": "Collaborative multi-track DAW project stored with native maps and lists for cloud backup and real-time multi-producer editing.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Immutable Firebase UID of the project creator."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display name of the project creator."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list (1..16) of collaborator UIDs authorized to read and edit the project."
+        },
+        "collabEnabled": {
+          "type": "boolean",
+          "description": "Whether other producers with the session ID can join collaboration."
+        },
+        "name": {
+          "type": "string",
+          "description": "Project title."
+        },
+        "bpm": {
+          "type": "number",
+          "description": "Tempo in beats per minute (40..240)."
+        },
+        "timeSigNumerator": {
+          "type": "integer",
+          "description": "Time signature numerator (1..16)."
+        },
+        "timeSigDenominator": {
+          "type": "integer",
+          "description": "Time signature denominator (1..16)."
+        },
+        "timeDivision": {
+          "type": "integer",
+          "description": "Optional grid division per beat (2..8)."
+        },
+        "loopEnabled": {
+          "type": "boolean",
+          "description": "Transport loop toggle."
+        },
+        "loopEndBeat": {
+          "type": "number",
+          "description": "Loop end position in beats (1..2500000, supporting 150-hour timeline)."
+        },
+        "drumStepCount": {
+          "type": "integer",
+          "description": "Step sequencer length (8..64)."
+        },
+        "drumSwing": {
+          "type": "number",
+          "description": "Drum sequencer swing amount (0.0..0.5)."
+        },
+        "masterVolume": {
+          "type": "number",
+          "description": "Master bus volume gain (0.0..1.25)."
+        },
+        "masterSuite": {
+          "type": "object",
+          "description": "5-band EQ, bus compressor, saturator, stereo imager, and limiter parameters."
+        },
+        "visualizerConfig": {
+          "type": "object",
+          "description": "Visualizer style, palette, and reactive FFT settings."
+        },
+        "songMetadata": {
+          "type": "object",
+          "description": "Optional song release title, artist, album, genre, and notes."
+        },
+        "patcherNodes": {
+          "type": "array",
+          "description": "Bounded list of Patcher modular routing nodes."
+        },
+        "patcherCables": {
+          "type": "array",
+          "description": "Bounded list of Patcher signal cables."
+        },
+        "tracks": {
+          "type": "array",
+          "description": "Bounded list (1..32) of DAW tracks including MIDI notes, clips, drum patterns, FX slots, and automation."
+        },
+        "trackCount": {
+          "type": "integer",
+          "description": "Number of tracks matching tracks.size()."
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonic project edit revision counter."
+        },
+        "lastEditorUid": {
+          "type": "string",
+          "description": "UID of the collaborator who performed the latest edit."
+        },
+        "lastEditorName": {
+          "type": "string",
+          "description": "Display name of the last collaborator who edited the project."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "memberUids",
+        "collabEnabled",
+        "name",
+        "bpm",
+        "timeSigNumerator",
+        "timeSigDenominator",
+        "loopEnabled",
+        "loopEndBeat",
+        "drumStepCount",
+        "drumSwing",
+        "masterVolume",
+        "masterSuite",
+        "visualizerConfig",
+        "patcherNodes",
+        "patcherCables",
+        "tracks",
+        "trackCount",
+        "revision",
+        "lastEditorUid",
+        "lastEditorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Verified studio administrator record restricted exclusively to allowlisted verified accounts and hidden from public login screens.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the verified studio administrator."
+        },
+        "email": {
+          "type": "string",
+          "description": "Lowercased verified email matching the Firebase Auth token."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional administrator display name."
+        },
+        "role": {
+          "type": "string",
+          "description": "Administrator role (STUDIO_ADMIN or SUPER_ADMIN)."
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "UID or system identifier that recorded the verified admin entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification server timestamp."
+        }
+      },
+      "required": ["adminUid", "email", "role", "grantedBy", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Uniqueness reservation mapping a lowercased username handle to its owning Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "usernameKey": {
+          "type": "string",
+          "description": "Lowercased username handle matching the document ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID that owns this username."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the claim (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["usernameKey", "ownerUid", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "#/entities/UserProfile",
+      "description": "Owner-only user profile documents (readable/listable by verified studio admins)."
+    },
+    "/usernames/{usernameKey}": {
+      "schema": "#/entities/UsernameClaim",
+      "description": "Global unique username reservation registry with no PII and no collection listing."
+    },
+    "/projects/{projectId}": {
+      "schema": "#/entities/CloudDawProject",
+      "description": "Cloud-backed and real-time collaborative DAW projects scoped to memberUids (managed by verified studio admins)."
+    },
+    "/admins/{adminUid}": {
+      "schema": "#/entities/AdminAccount",
+      "description": "Verified studio administrator registry accessible exclusively to verified allowlisted admins."
+    }
+  }
+}

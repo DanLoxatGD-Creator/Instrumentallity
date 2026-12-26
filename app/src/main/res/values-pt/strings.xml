@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">Arranjo</string>
+    <string name="nav_piano_roll">Piano Roll</string>
+    <string name="nav_drums">Bateria</string>
+    <string name="nav_mixer">Mixer</string>
+    <string name="nav_patcher">Patcher</string>
+    <string name="nav_visualizer">Visualizador</string>
+    <string name="nav_song_maker">Criador de Faixa</string>
+    <string name="nav_browser">Navegador</string>
+    <string name="nav_ai_master">Master IA</string>
+    <string name="nav_settings">Configurações</string>
+    <string name="transport_play">Tocar</string>
+    <string name="transport_stop">Parar</string>
+    <string name="transport_record">Gravar</string>
+    <string name="transport_loop">Loop</string>
+    <string name="transport_metronome">Metrônomo</string>
+    <string name="transport_save">Salvar</string>
+    <string name="transport_cloud_save">Nuvem</string>
+    <string name="transport_export">Exportar</string>
+    <string name="ai_firebase_notice">Masterização Gemini IA ativa via Firebase AI Logic. Analisa arranjos, instrumentos e dinâmica para calibrar equalizador, compressor e limitador.</string>
+    <string name="cloud_firebase_notice">Sincronização em nuvem Firebase e coprodução ao vivo ativas. Seus projetos são sincronizados em tempo real entre dispositivos.</string>
+    <string name="settings_title">Configurações do Estúdio e Hardware</string>
+    <string name="settings_theme">Tema do Estúdio</string>
+    <string name="settings_language">Idioma da Interface</string>
+    <string name="settings_latency">Motor de Áudio e Latência</string>
+    <string name="settings_midi">Controladores MIDI e Interfaces</string>
+    <string name="settings_license">Código Fechado (Todos os direitos reservados)</string>
+    <string name="mic_permission_rationale">A permissão do microfone é necessária para gravação de áudio multipista.</string>
+    <string name="grant_permission">Permitir Microfone</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">Arrangement</string>
+    <string name="nav_piano_roll">Pianorolle</string>
+    <string name="nav_drums">Drums</string>
+    <string name="nav_mixer">Mixer</string>
+    <string name="nav_patcher">Patcher</string>
+    <string name="nav_visualizer">Visualizer</string>
+    <string name="nav_song_maker">Song Maker</string>
+    <string name="nav_browser">Browser</string>
+    <string name="nav_ai_master">KI-Master</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="transport_play">Start</string>
+    <string name="transport_stop">Stopp</string>
+    <string name="transport_record">Aufnahme</string>
+    <string name="transport_loop">Loop</string>
+    <string name="transport_metronome">Metronom</string>
+    <string name="transport_save">Speichern</string>
+    <string name="transport_cloud_save">Cloud</string>
+    <string name="transport_export">Export</string>
+    <string name="ai_firebase_notice">Gemini KI-Mastering über Firebase AI Logic aktiv. Analysiert Arrangement, Instrumente und Dynamik für EQ, Kompressor und Limiter.</string>
+    <string name="cloud_firebase_notice">Firebase Cloud-Sync &amp; Echtzeit-Koproduktion aktiv. Projekte werden geräteübergreifend synchronisiert.</string>
+    <string name="settings_title">Studio-Einstellungen &amp; Hardware</string>
+    <string name="settings_theme">Studio-Design</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_latency">Audio-Engine &amp; Latenz</string>
+    <string name="settings_midi">MIDI-Controller &amp; Interfaces</string>
+    <string name="settings_license">Closed Source (Alle Rechte vorbehalten)</string>
+    <string name="mic_permission_rationale">Mikrofonberechtigung für Mehrspuraufnahmen erforderlich.</string>
+    <string name="grant_permission">Mikrofon erlauben</string>
+</resources>

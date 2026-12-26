@@ -1,0 +1,6 @@
+{
+  "name": "Instrumentallity",
+  "description": "Landscape mobile digital audio workstation with multi-track recording, 12 synthesizers, 90 instruments, 90 drum kits, 90 FX, C-1 to C9 piano roll, Patcher modular routing, audio visualizer with 1440p60 export, AI mastering, and real-time cloud collaboration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

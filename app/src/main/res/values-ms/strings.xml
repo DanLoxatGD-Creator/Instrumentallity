@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">Gubahan</string>
+    <string name="nav_piano_roll">Piano Roll</string>
+    <string name="nav_drums">Dram</string>
+    <string name="nav_mixer">Pengadun</string>
+    <string name="nav_patcher">Patcher</string>
+    <string name="nav_visualizer">Visualizer</string>
+    <string name="nav_song_maker">Cipta Lagu</string>
+    <string name="nav_browser">Pelayar</string>
+    <string name="nav_ai_master">AI Master</string>
+    <string name="nav_settings">Tetapan</string>
+    <string name="transport_play">Main</string>
+    <string name="transport_stop">Berhenti</string>
+    <string name="transport_record">Rakam</string>
+    <string name="transport_loop">Gelung</string>
+    <string name="transport_metronome">Metronom</string>
+    <string name="transport_save">Simpan</string>
+    <string name="transport_cloud_save">Awan</string>
+    <string name="transport_export">Eksport</string>
+    <string name="ai_firebase_notice">Mastering AI Gemini aktif melalui Firebase AI Logic. Menganalisis gubahan, instrumen, dan dinamik untuk melaraskan EQ, pemampat, dan penghad.</string>
+    <string name="cloud_firebase_notice">Penyelarasan Awan Firebase &amp; Kerjasama Langsung aktif. Projek diselaraskan merentasi peranti secara masa nyata.</string>
+    <string name="settings_title">Tetapan Studio &amp; Perkakasan</string>
+    <string name="settings_theme">Tema Kustom</string>
+    <string name="settings_language">Bahasa Antara Muka</string>
+    <string name="settings_latency">Enjin Audio &amp; Pendaman</string>
+    <string name="settings_midi">Pengawal MIDI &amp; Antara Muka</string>
+    <string name="settings_license">Sumber Tertutup (Hak Cipta Terpelihara)</string>
+    <string name="mic_permission_rationale">Kebenaran mikrofon diperlukan untuk rakaman audio berbilang trek.</string>
+    <string name="grant_permission">Benarkan Mikrofon</string>
+</resources>

@@ -1,0 +1,16 @@
+{
+  "name": "instrumentallity-otp-functions",
+  "private": true,
+  "description": "Server-side 8-digit login verification code service for Instrumentallity DAW (Firebase Cloud Functions v2 + Resend).",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "scripts": {
+    "lint": "node --check index.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0"
+  }
+}

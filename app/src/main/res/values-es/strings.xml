@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">Arreglo</string>
+    <string name="nav_piano_roll">Piano Roll</string>
+    <string name="nav_drums">Batería</string>
+    <string name="nav_mixer">Mezclador</string>
+    <string name="nav_patcher">Patcher</string>
+    <string name="nav_visualizer">Visualizador</string>
+    <string name="nav_song_maker">Canción</string>
+    <string name="nav_browser">Explorador</string>
+    <string name="nav_ai_master">IA Máster</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="transport_play">Reproducir</string>
+    <string name="transport_stop">Detener</string>
+    <string name="transport_record">Grabar</string>
+    <string name="transport_loop">Bucle</string>
+    <string name="transport_metronome">Metrónomo</string>
+    <string name="transport_save">Guardar</string>
+    <string name="transport_cloud_save">Nube</string>
+    <string name="transport_export">Exportar</string>
+    <string name="ai_firebase_notice">Masterización IA con Gemini activa mediante Firebase AI Logic. Analiza tu arreglo, instrumentos y dinámica para ajustar EQ, compresor y limitador.</string>
+    <string name="cloud_firebase_notice">Sincronización en la nube y coproducción en vivo con Firebase activas. Los proyectos se respaldan entre dispositivos en tiempo real.</string>
+    <string name="settings_title">Ajustes de Estudio y Hardware</string>
+    <string name="settings_theme">Tema Personalizado</string>
+    <string name="settings_language">Idioma de Interfaz</string>
+    <string name="settings_latency">Motor de Audio y Latencia</string>
+    <string name="settings_midi">Controladores MIDI e Interfaces</string>
+    <string name="settings_license">Código Cerrado (Todos los derechos reservados)</string>
+    <string name="mic_permission_rationale">Se requiere permiso de micrófono para grabación multipista.</string>
+    <string name="grant_permission">Permitir Micrófono</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">编曲</string>
+    <string name="nav_piano_roll">钢琴卷帘</string>
+    <string name="nav_drums">鼓机</string>
+    <string name="nav_mixer">调音台</string>
+    <string name="nav_patcher">跳线盘</string>
+    <string name="nav_visualizer">可视化</string>
+    <string name="nav_song_maker">歌曲制作</string>
+    <string name="nav_browser">浏览器</string>
+    <string name="nav_ai_master">AI母带</string>
+    <string name="nav_settings">设置</string>
+    <string name="transport_play">播放</string>
+    <string name="transport_stop">停止</string>
+    <string name="transport_record">录音</string>
+    <string name="transport_loop">循环</string>
+    <string name="transport_metronome">节拍器</string>
+    <string name="transport_save">保存</string>
+    <string name="transport_cloud_save">云保存</string>
+    <string name="transport_export">导出</string>
+    <string name="ai_firebase_notice">Gemini AI 母带制作已通过 Firebase AI Logic 激活。分析编曲、乐器与动态以调校五段均衡器、总线压缩器与限幅器。</string>
+    <string name="cloud_firebase_notice">Firebase 云同步与实时协同制作已启用。工程在多设备间实时安全同步。</string>
+    <string name="settings_title">工作室设置与硬件</string>
+    <string name="settings_theme">工作室主题</string>
+    <string name="settings_language">界面语言</string>
+    <string name="settings_latency">音频引擎与延迟</string>
+    <string name="settings_midi">MIDI 控制器与接口</string>
+    <string name="settings_license">闭源商业版 (保留所有权利)</string>
+    <string name="mic_permission_rationale">多轨音频录音需要麦克风权限。</string>
+    <string name="grant_permission">授予麦克风权限</string>
+</resources>

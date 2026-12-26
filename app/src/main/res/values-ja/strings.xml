@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">アレンジ</string>
+    <string name="nav_piano_roll">ピアノロール</string>
+    <string name="nav_drums">ドラム</string>
+    <string name="nav_mixer">ミキサー</string>
+    <string name="nav_patcher">パッチャー</string>
+    <string name="nav_visualizer">ビジュアライザ</string>
+    <string name="nav_song_maker">ソング制作</string>
+    <string name="nav_browser">ブラウザ</string>
+    <string name="nav_ai_master">AIマスタリング</string>
+    <string name="nav_settings">設定</string>
+    <string name="transport_play">再生</string>
+    <string name="transport_stop">停止</string>
+    <string name="transport_record">録音</string>
+    <string name="transport_loop">ループ</string>
+    <string name="transport_metronome">メトロノーム</string>
+    <string name="transport_save">保存</string>
+    <string name="transport_cloud_save">クラウド保存</string>
+    <string name="transport_export">書き出し</string>
+    <string name="ai_firebase_notice">Firebase AI LogicによるGemini AIマスタリングが有効です。トラック構成とダイナミクスを解析して5バンドEQとリミッターを最適化します。</string>
+    <string name="cloud_firebase_notice">Firebaseクラウド同期とリアルタイム共同制作が有効です。セッションIDで複数プロデューサーと同時編集できます。</string>
+    <string name="settings_title">スタジオ設定とハードウェア</string>
+    <string name="settings_theme">カスタムテーマ</string>
+    <string name="settings_language">表示言語</string>
+    <string name="settings_latency">オーディオエンジンとレイテンシ</string>
+    <string name="settings_midi">MIDIコントローラーとI/F</string>
+    <string name="settings_license">クローズドソース (無断転載禁止)</string>
+    <string name="mic_permission_rationale">マルチトラック録音にはマイク権限が必要です。</string>
+    <string name="grant_permission">マイクを許可</string>
+</resources>

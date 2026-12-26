@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">เรียบเรียง</string>
+    <string name="nav_piano_roll">เปียโนโรล</string>
+    <string name="nav_drums">กลอง</string>
+    <string name="nav_mixer">มิกเซอร์</string>
+    <string name="nav_patcher">แพตเชอร์</string>
+    <string name="nav_visualizer">วิชวลไลเซอร์</string>
+    <string name="nav_song_maker">สร้างเพลง</string>
+    <string name="nav_browser">เบราว์เซอร์</string>
+    <string name="nav_ai_master">มาสเตอร์ AI</string>
+    <string name="nav_settings">การตั้งค่า</string>
+    <string name="transport_play">เล่น</string>
+    <string name="transport_stop">หยุด</string>
+    <string name="transport_record">บันทึก</string>
+    <string name="transport_loop">วนลูป</string>
+    <string name="transport_metronome">เมโทรโนม</string>
+    <string name="transport_save">บันทึก</string>
+    <string name="transport_cloud_save">คลาวด์</string>
+    <string name="transport_export">ส่งออก</string>
+    <string name="ai_firebase_notice">การมาสเตอร์ด้วย Gemini AI ผ่าน Firebase AI Logic วิเคราะห์แทร็ก เครื่องดนตรี และไดนามิกเพื่อปรับ EQ, คอมเพรสเซอร์ และลิมิตเตอร์</string>
+    <string name="cloud_firebase_notice">การซิงค์คลาวด์ Firebase และการทำงานร่วมกันแบบเรียลไทม์ ซิงค์โปรเจกต์ข้ามอุปกรณ์อย่างปลอดภัย</string>
+    <string name="settings_title">การตั้งค่าสตูดิโอและฮาร์ดแวร์</string>
+    <string name="settings_theme">ธีมสตูดิโอ</string>
+    <string name="settings_language">ภาษาอินเทอร์เฟซ</string>
+    <string name="settings_latency">เอนจินเสียงและความหน่วง</string>
+    <string name="settings_midi">คอนโทรลเลอร์ MIDI &amp; อินเทอร์เฟซ</string>
+    <string name="settings_license">ปิดซอร์สโค้ด (สงวนลิขสิทธิ์ทั้งหมด)</string>
+    <string name="mic_permission_rationale">จำเป็นต้องได้รับอนุญาตใช้ไมโครโฟนเพื่อบันทึกเสียงแบบมัลติแทร็ก</string>
+    <string name="grant_permission">อนุญาตไมโครโฟน</string>
+</resources>

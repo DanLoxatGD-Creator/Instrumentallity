@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Instrumentallity</string>
+    <string name="nav_arrangement">Аранжировка</string>
+    <string name="nav_piano_roll">Пиано-ролл</string>
+    <string name="nav_drums">Ударные</string>
+    <string name="nav_mixer">Микшер</string>
+    <string name="nav_patcher">Патчер</string>
+    <string name="nav_visualizer">Визуализатор</string>
+    <string name="nav_song_maker">Создание трека</string>
+    <string name="nav_browser">Браузер</string>
+    <string name="nav_ai_master">ИИ-мастеринг</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="transport_play">Воспр.</string>
+    <string name="transport_stop">Стоп</string>
+    <string name="transport_record">Запись</string>
+    <string name="transport_loop">Петля</string>
+    <string name="transport_metronome">Метроном</string>
+    <string name="transport_save">Сохранить</string>
+    <string name="transport_cloud_save">В облако</string>
+    <string name="transport_export">Экспорт</string>
+    <string name="ai_firebase_notice">ИИ-мастеринг Gemini через Firebase AI Logic. Анализирует треки и динамику для настройки 5-полосного эквалайзера, компрессора и лимитера.</string>
+    <string name="cloud_firebase_notice">Облачная синхронизация Firebase и совместная работа в реальном времени. Проекты синхронизируются между устройствами.</string>
+    <string name="settings_title">Настройки студии и оборудование</string>
+    <string name="settings_theme">Тема оформления</string>
+    <string name="settings_language">Язык интерфейса</string>
+    <string name="settings_latency">Аудиодвижок и задержка</string>
+    <string name="settings_midi">MIDI-контроллеры и интерфейсы</string>
+    <string name="settings_license">Закрытый исходный код (Все права защищены)</string>
+    <string name="mic_permission_rationale">Разрешение на микрофон необходимо для многодорожечной записи звука.</string>
+    <string name="grant_permission">Разрешить микрофон</string>
+</resources>

@@ -1,0 +1,338 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny catch-all (blocks any unmodeled paths)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             'email' in request.auth.token &&
+             request.auth.token.email is string &&
+             request.auth.token.email.lower() in [
+               'linstrumentallity@gmail.com',
+               'danloxatgd@gmail.com'
+             ];
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsernameKey(key) {
+      return key is string && key.size() >= 1 && key.size() <= 32 && key.matches('^[a-z0-9._\\-]+$');
+    }
+
+    function isValidAdminRecord(data, pathUid) {
+      return data.adminUid is string &&
+             isValidId(data.adminUid) &&
+             data.adminUid == pathUid &&
+             data.email is string &&
+             data.email.lower() in [
+               'linstrumentallity@gmail.com',
+               'danloxatgd@gmail.com'
+             ] &&
+             data.email.lower() == request.auth.token.email.lower() &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80)) &&
+             data.role is string &&
+             data.role in ['STUDIO_ADMIN', 'SUPER_ADMIN'] &&
+             data.grantedBy is string &&
+             data.grantedBy.size() >= 1 &&
+             data.grantedBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // --- DOMAIN VALIDATORS ---
+    function isValidUserProfile(data, pathUid) {
+      return data.userId is string &&
+             isValidId(data.userId) &&
+             data.userId == pathUid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             (!('preferredStyle' in data) || (data.preferredStyle is string && data.preferredStyle.size() <= 64)) &&
+             (!('username' in data) || (data.username is string && data.username.size() <= 40)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 240)) &&
+             (!('pronouns' in data) || (data.pronouns is string && data.pronouns.size() <= 40)) &&
+             (!('usernameFontKey' in data) || (data.usernameFontKey is string && data.usernameFontKey.size() <= 40)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidProject(data) {
+      return data.ownerId is string &&
+             isValidId(data.ownerId) &&
+             data.ownerName is string &&
+             data.ownerName.size() >= 1 &&
+             data.ownerName.size() <= 80 &&
+             data.memberUids is list &&
+             data.memberUids.size() >= 1 &&
+             data.memberUids.size() <= 16 &&
+             data.memberUids[0] is string &&
+             data.ownerId in data.memberUids &&
+             data.collabEnabled is bool &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 100 &&
+             data.bpm is number &&
+             data.bpm >= 40 &&
+             data.bpm <= 240 &&
+             data.timeSigNumerator is int &&
+             data.timeSigNumerator >= 1 &&
+             data.timeSigNumerator <= 16 &&
+             data.timeSigDenominator is int &&
+             data.timeSigDenominator >= 1 &&
+             data.timeSigDenominator <= 16 &&
+             (!('timeDivision' in data) || (data.timeDivision is int && data.timeDivision >= 2 && data.timeDivision <= 8)) &&
+             data.loopEnabled is bool &&
+             data.loopEndBeat is number &&
+             data.loopEndBeat >= 1 &&
+             data.loopEndBeat <= 2500000 &&
+             data.drumStepCount is int &&
+             data.drumStepCount >= 8 &&
+             data.drumStepCount <= 64 &&
+             data.drumSwing is number &&
+             data.drumSwing >= 0 &&
+             data.drumSwing <= 0.5 &&
+             data.masterVolume is number &&
+             data.masterVolume >= 0 &&
+             data.masterVolume <= 1.25 &&
+             data.masterSuite is map &&
+             data.visualizerConfig is map &&
+             (!('songMetadata' in data) || (data.songMetadata is map)) &&
+             data.patcherNodes is list &&
+             data.patcherNodes.size() <= 64 &&
+             data.patcherCables is list &&
+             data.patcherCables.size() <= 128 &&
+             data.tracks is list &&
+             data.tracks.size() >= 1 &&
+             data.tracks.size() <= 32 &&
+             (data.tracks[0] is map) &&
+             data.trackCount is int &&
+             data.trackCount == data.tracks.size() &&
+             data.revision is int &&
+             data.revision >= 1 &&
+             data.lastEditorUid is string &&
+             isValidId(data.lastEditorUid) &&
+             data.lastEditorName is string &&
+             data.lastEditorName.size() >= 1 &&
+             data.lastEditorName.size() <= 80 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // --- COLLECTION: /admins/{adminUid} (verified allowlisted studio admins only) ---
+    match /admins/{adminUid} {
+      allow get: if isVerifiedAdmin() && isValidId(adminUid);
+
+      allow list: if isVerifiedAdmin();
+
+      allow create: if isVerifiedAdmin() &&
+                       isValidId(adminUid) &&
+                       request.auth.uid == adminUid &&
+                       incoming().keys().hasAll(['adminUid', 'email', 'role', 'grantedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['adminUid', 'email', 'displayName', 'role', 'grantedBy', 'createdAt', 'updatedAt']) &&
+                       isValidAdminRecord(incoming(), adminUid);
+
+      allow update: if isVerifiedAdmin() &&
+                       isValidId(adminUid) &&
+                       request.auth.uid == adminUid &&
+                       resource != null &&
+                       isValidAdminRecord(incoming(), adminUid) &&
+                       incoming().adminUid == existing().adminUid &&
+                       incoming().email == existing().email &&
+                       incoming().role == existing().role &&
+                       incoming().grantedBy == existing().grantedBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // --- COLLECTION: /usernames/{usernameKey} (atomic uniqueness registry; zero PII) ---
+    match /usernames/{usernameKey} {
+      allow get: if isSignedIn() && isValidUsernameKey(usernameKey);
+
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidUsernameKey(usernameKey) &&
+                       incoming().keys().hasAll(['usernameKey', 'ownerUid', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['usernameKey', 'ownerUid', 'updatedAt']) &&
+                       incoming().usernameKey == usernameKey &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidUsernameKey(usernameKey) &&
+                       resource != null &&
+                       existing().ownerUid == request.auth.uid &&
+                       incoming().keys().hasAll(['usernameKey', 'ownerUid', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['usernameKey', 'ownerUid', 'updatedAt']) &&
+                       incoming().usernameKey == existing().usernameKey &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+
+      allow delete: if isSignedIn() &&
+                       isValidUsernameKey(usernameKey) &&
+                       resource != null &&
+                       existing().ownerUid == request.auth.uid;
+    }
+
+    // --- COLLECTION: /users/{userId} (owner-only writes; verified admin read/list) ---
+    match /users/{userId} {
+      allow get: if isSignedIn() &&
+                    isValidId(userId) &&
+                    (request.auth.uid == userId || isVerifiedAdmin());
+
+      allow list: if isVerifiedAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'preferredStyle', 'username', 'bio', 'pronouns', 'usernameFontKey', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       resource != null &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredStyle', 'username', 'bio', 'pronouns', 'usernameFontKey', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(userId) &&
+                       resource != null &&
+                       request.auth.uid == userId;
+    }
+
+    // --- COLLECTION: /projects/{projectId} (owner/member-only; verified admin moderation) ---
+    match /projects/{projectId} {
+      allow get: if isSignedIn() &&
+                    isValidId(projectId) &&
+                    resource != null &&
+                    (request.auth.uid in existing().memberUids || isVerifiedAdmin());
+
+      allow list: if isSignedIn() &&
+                     (request.auth.uid in resource.data.memberUids || isVerifiedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(projectId) &&
+                       incoming().keys().hasAll([
+                         'ownerId', 'ownerName', 'memberUids', 'collabEnabled',
+                         'name', 'bpm', 'timeSigNumerator', 'timeSigDenominator',
+                         'loopEnabled', 'loopEndBeat', 'drumStepCount', 'drumSwing',
+                         'masterVolume', 'masterSuite', 'visualizerConfig',
+                         'patcherNodes', 'patcherCables', 'tracks', 'trackCount',
+                         'revision', 'lastEditorUid', 'lastEditorName',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerId', 'ownerName', 'memberUids', 'collabEnabled',
+                         'name', 'bpm', 'timeSigNumerator', 'timeSigDenominator', 'timeDivision',
+                         'loopEnabled', 'loopEndBeat', 'drumStepCount', 'drumSwing',
+                         'masterVolume', 'masterSuite', 'visualizerConfig', 'songMetadata',
+                         'patcherNodes', 'patcherCables', 'tracks', 'trackCount',
+                         'revision', 'lastEditorUid', 'lastEditorName',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().lastEditorUid == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       isValidProject(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(projectId) &&
+                       resource != null &&
+                       isValidProject(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action 1: Active collaborator edits DAW project content
+                         (
+                           request.auth.uid in existing().memberUids &&
+                           incoming().lastEditorUid == request.auth.uid &&
+                           incoming().revision >= existing().revision &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'bpm', 'timeSigNumerator', 'timeSigDenominator', 'timeDivision',
+                             'loopEnabled', 'loopEndBeat', 'drumStepCount', 'drumSwing',
+                             'masterVolume', 'masterSuite', 'visualizerConfig', 'songMetadata',
+                             'patcherNodes', 'patcherCables', 'tracks', 'trackCount',
+                             'revision', 'lastEditorUid', 'lastEditorName', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Owner toggles open collaboration or updates member list
+                         (
+                           existing().ownerId == request.auth.uid &&
+                           incoming().ownerId in incoming().memberUids &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'collabEnabled', 'memberUids', 'lastEditorUid', 'lastEditorName', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 3: Producer joins an open collaborative session by projectId
+                         (
+                           existing().collabEnabled == true &&
+                           !(request.auth.uid in existing().memberUids) &&
+                           existing().memberUids.size() < 16 &&
+                           incoming().memberUids.hasAll(existing().memberUids) &&
+                           incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+                           request.auth.uid in incoming().memberUids &&
+                           incoming().lastEditorUid == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'memberUids', 'lastEditorUid', 'lastEditorName', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 4: Non-owner collaborator leaves the session
+                         (
+                           request.auth.uid in existing().memberUids &&
+                           existing().ownerId != request.auth.uid &&
+                           !(request.auth.uid in incoming().memberUids) &&
+                           existing().memberUids.hasAll(incoming().memberUids) &&
+                           incoming().memberUids.size() == existing().memberUids.size() - 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'memberUids', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 5: Verified studio admin moderates collaboration access
+                         (
+                           isVerifiedAdmin() &&
+                           incoming().lastEditorUid == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'collabEnabled', 'lastEditorUid', 'lastEditorName', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(projectId) &&
+                       resource != null &&
+                       (existing().ownerId == request.auth.uid || isVerifiedAdmin());
+    }
+  }
+}
