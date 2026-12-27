@@ -15,6 +15,7 @@ Designed for producers, musicians, composers, and sound designers, Instrumentall
 - 🎧 Sample Management – Import, organize, and use audio samples.
 - 💾 Project Management – Save, load, and manage music production projects.
 - 📱 Android Optimized – Designed specifically for mobile music production.
+- And is only for Android 💀
 
 🎯 Our Mission
 
