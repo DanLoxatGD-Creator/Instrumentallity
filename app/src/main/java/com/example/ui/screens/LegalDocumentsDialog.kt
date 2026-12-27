@@ -80,12 +80,12 @@ private data class LegalSection(
 
 private val EulaSections = listOf(
     LegalSection(
-        heading = "1. License Grant (Closed Source)",
-        body = "Instrumentallity is proprietary, closed-source software owned by Instrumentallity (All Rights Reserved). Subject to your compliance with this agreement, you are granted a limited, non-exclusive, non-transferable, revocable license to install and use the app for personal or commercial music production."
+        heading = "1. License Grant (MIT License)",
+        body = "Instrumentallity is open-source software released under the MIT License. Subject to including the original copyright and permission notice, you are free to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software for personal or commercial use."
     ),
     LegalSection(
-        heading = "2. Restrictions",
-        body = "You may not copy, modify, redistribute, rent, lease, sublicense, reverse engineer, decompile, disassemble, or extract source code, DSP algorithms, bundled sound banks, drumbreaks, or visual assets from Instrumentallity without prior express written permission."
+        heading = "2. Notice & Attribution",
+        body = "All copies or substantial portions of Instrumentallity must retain the original copyright notice and MIT License permission notice. Third-party services, trademarks, and brand assets remain subject to their respective terms."
     ),
     LegalSection(
         heading = "3. Your Music & Output",
@@ -212,7 +212,7 @@ fun LegalDocumentsDialog(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Instrumentallity · Effective December 2026 · Closed Source",
+                            text = "Instrumentallity · Effective December 2026 · MIT License",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

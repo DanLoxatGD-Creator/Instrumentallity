@@ -104,7 +104,9 @@ function escapeHtml(raw) {
 function resolveFromHeader(rawFrom) {
   const cleaned = String(rawFrom || "").trim().replace(/^"|"$/g, "");
   const candidate =
-    cleaned && !cleaned.toUpperCase().startsWith("YOUR_")
+    cleaned &&
+    cleaned.toLowerCase() !== "unknown" &&
+    !cleaned.toUpperCase().startsWith("YOUR_")
       ? cleaned
       : DEFAULT_FROM_EMAIL;
   if (candidate.includes("<") && candidate.includes(">")) return candidate;
@@ -162,7 +164,11 @@ exports.sendVerificationCode = onRequest(
     }
 
     const apiKey = (RESEND_API_KEY.value() || process.env.RESEND_API_KEY || "").trim();
-    if (!apiKey || apiKey.toUpperCase().startsWith("YOUR_")) {
+    if (
+      !apiKey ||
+      apiKey.toLowerCase() === "unknown" ||
+      apiKey.toUpperCase().startsWith("YOUR_")
+    ) {
       res.status(503).json({
         needsConfig: true,
         error: "Server RESEND_API_KEY secret is not configured yet.",

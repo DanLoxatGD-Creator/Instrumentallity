@@ -56,7 +56,7 @@
     <string name="settings_buffer_desc_1024">Large plugin sessions</string>
     <string name="settings_buffer_desc_2048">Maximum stability / heavy processing</string>
     <string name="settings_midi">MIDI Controllers &amp; Interfaces</string>
-    <string name="settings_license">Closed Source (All Rights Reserved)</string>
+    <string name="settings_license">MIT License (Open Source)</string>
     <string name="mic_permission_rationale">Microphone permission is required for multi-track audio recording.</string>
     <string name="grant_permission">Grant Mic Permission</string>
     <string name="verification_title">8-Digit Verification Code</string>

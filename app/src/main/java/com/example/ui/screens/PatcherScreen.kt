@@ -60,10 +60,15 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.catalog.EurorackCatalog
+import com.example.catalog.GrossBeatCatalog
 import com.example.model.CableSignalType
 import com.example.model.DawProject
 import com.example.model.EurorackModule
 import com.example.model.EurorackPlugin
+import com.example.model.GrossBeatEnvelopeMode
+import com.example.model.GrossBeatNode
+import com.example.model.GrossBeatPluginId
+import com.example.model.GrossBeatPluginState
 import com.example.model.HyperMacroId
 import com.example.model.HyperPatcherChainPreset
 import com.example.model.HyperPatcherState
@@ -97,6 +102,21 @@ fun PatcherScreen(
     onMutateHyperPatch: () -> Unit = {},
     onAuditionHyperPatcher: () -> Unit = {},
     onLoadHyperPatcherToTrack: () -> Unit = {},
+    chronoGateState: GrossBeatPluginState = GrossBeatCatalog.defaultState(GrossBeatPluginId.CHRONOGATE_X),
+    beatWarpState: GrossBeatPluginState = GrossBeatCatalog.defaultState(GrossBeatPluginId.BEATWARP_PRO),
+    grossBeatPlayheadPhaseProvider: () -> Float = { 0f },
+    onToggleGrossBeatEnabled: (GrossBeatPluginId) -> Unit = {},
+    onSetGrossBeatEnvelopeMode: (GrossBeatPluginId, GrossBeatEnvelopeMode) -> Unit = { _, _ -> },
+    onSelectGrossBeatSlot: (GrossBeatPluginId, Int) -> Unit = { _, _ -> },
+    onUpdateGrossBeatNodes: (GrossBeatPluginId, List<GrossBeatNode>) -> Unit = { _, _ -> },
+    onUpdateGrossBeatFeature: (GrossBeatPluginId, String, Float) -> Unit = { _, _, _ -> },
+    onSetGrossBeatWetMix: (GrossBeatPluginId, Float) -> Unit = { _, _ -> },
+    onSetGrossBeatCategoryIndex: (GrossBeatPluginId, Int) -> Unit = { _, _ -> },
+    onToggleGrossBeatBrake: (GrossBeatPluginId) -> Unit = {},
+    onToggleGrossBeatReverse: (GrossBeatPluginId) -> Unit = {},
+    onToggleGrossBeatStutter: (GrossBeatPluginId) -> Unit = {},
+    onRandomizeGrossBeat: (GrossBeatPluginId) -> Unit = {},
+    onResetGrossBeat: (GrossBeatPluginId) -> Unit = {},
     onMoveNode: (String, Float, Float) -> Unit,
     onAddNode: (PatcherNodeType, String) -> Unit,
     onToggleBypass: (String) -> Unit,
@@ -180,6 +200,32 @@ fun PatcherScreen(
                 },
                 modifier = Modifier.testTag("patcher_mode_hyperpatcher")
             )
+            FilterChip(
+                selected = subMode == 4,
+                onClick = { onSetSubMode(4) },
+                label = {
+                    Text(
+                        if (chronoGateState.enabled) "CHRONOGATE X ●" else "CHRONOGATE X (100)",
+                        fontFamily = ReadexProFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp
+                    )
+                },
+                modifier = Modifier.testTag("patcher_mode_chronogate")
+            )
+            FilterChip(
+                selected = subMode == 5,
+                onClick = { onSetSubMode(5) },
+                label = {
+                    Text(
+                        if (beatWarpState.enabled) "BEATWARP PRO ●" else "BEATWARP PRO (100)",
+                        fontFamily = ReadexProFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp
+                    )
+                },
+                modifier = Modifier.testTag("patcher_mode_beatwarp")
+            )
         }
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(studioColors.borderSubtle))
 
@@ -220,6 +266,27 @@ fun PatcherScreen(
                 onMutateParams = onMutateHyperPatch,
                 onAudition = onAuditionHyperPatcher,
                 onLoadToTrack = onLoadHyperPatcherToTrack
+            )
+            return@Column
+        }
+        if (subMode == 4 || subMode == 5) {
+            val activeGbState = if (subMode == 4) chronoGateState else beatWarpState
+            val gbId = activeGbState.pluginId
+            GrossBeatPluginScreen(
+                state = activeGbState,
+                playheadPhaseProvider = grossBeatPlayheadPhaseProvider,
+                onToggleEnabled = { onToggleGrossBeatEnabled(gbId) },
+                onSetEnvelopeMode = { onSetGrossBeatEnvelopeMode(gbId, it) },
+                onSelectSlot = { onSelectGrossBeatSlot(gbId, it) },
+                onUpdateNodes = { onUpdateGrossBeatNodes(gbId, it) },
+                onUpdateFeature = { id, value -> onUpdateGrossBeatFeature(gbId, id, value) },
+                onSetWetMix = { onSetGrossBeatWetMix(gbId, it) },
+                onSetCategoryIndex = { onSetGrossBeatCategoryIndex(gbId, it) },
+                onToggleBrake = { onToggleGrossBeatBrake(gbId) },
+                onToggleReverse = { onToggleGrossBeatReverse(gbId) },
+                onToggleStutter = { onToggleGrossBeatStutter(gbId) },
+                onRandomize = { onRandomizeGrossBeat(gbId) },
+                onReset = { onResetGrossBeat(gbId) }
             )
             return@Column
         }

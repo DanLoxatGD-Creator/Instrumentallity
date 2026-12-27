@@ -13,6 +13,7 @@ import com.example.catalog.DemoSongsCatalog
 import com.example.catalog.DrumbreakCatalog
 import com.example.catalog.ProjectTemplatesCatalog
 import com.example.catalog.EurorackCatalog
+import com.example.catalog.GrossBeatCatalog
 import com.example.catalog.HyperPatcherCatalog
 import com.example.catalog.SlicerCatalog
 import com.example.catalog.SoundfontCatalog
@@ -50,6 +51,10 @@ import com.example.model.CustomTexturePack
 import com.example.model.EurorackModule
 import com.example.model.EurorackPlugin
 import com.example.model.ExportFormat
+import com.example.model.GrossBeatEnvelopeMode
+import com.example.model.GrossBeatNode
+import com.example.model.GrossBeatPluginId
+import com.example.model.GrossBeatPluginState
 import com.example.model.HyperMacroId
 import com.example.model.HyperPatcherChainPreset
 import com.example.model.HyperPatcherState
@@ -132,12 +137,18 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val _highlightedEurorackModuleId = MutableStateFlow<String?>(null)
     val highlightedEurorackModuleId: StateFlow<String?> = _highlightedEurorackModuleId.asStateFlow()
 
-    // 0 = Node Graph, 1 = 20 Eurorack Plugins, 2 = 200 Modules, 3 = HyperPatcher PRO
+    // 0 = Node Graph, 1 = 20 Eurorack Plugins, 2 = 200 Modules, 3 = HyperPatcher PRO, 4 = ChronoGate X, 5 = BeatWarp PRO
     private val _patcherSubMode = MutableStateFlow(1)
     val patcherSubMode: StateFlow<Int> = _patcherSubMode.asStateFlow()
 
     private val _hyperPatcherState = MutableStateFlow(HyperPatcherState())
     val hyperPatcherState: StateFlow<HyperPatcherState> = _hyperPatcherState.asStateFlow()
+
+    private val _chronoGateState = MutableStateFlow(GrossBeatCatalog.defaultState(GrossBeatPluginId.CHRONOGATE_X))
+    val chronoGateState: StateFlow<GrossBeatPluginState> = _chronoGateState.asStateFlow()
+
+    private val _beatWarpState = MutableStateFlow(GrossBeatCatalog.defaultState(GrossBeatPluginId.BEATWARP_PRO))
+    val beatWarpState: StateFlow<GrossBeatPluginState> = _beatWarpState.asStateFlow()
 
     private val _statusBanner = MutableStateFlow<String?>(null)
     val statusBanner: StateFlow<String?> = _statusBanner.asStateFlow()
@@ -167,6 +178,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val redoStack = ArrayDeque<DawProject>()
     @Volatile
     private var hasPendingChanges = false
+    private val slotIdCounter = java.util.concurrent.atomic.AtomicInteger(1)
 
     val isPlaying = dspEngine.isPlaying
     val isRecording = dspEngine.isRecording
@@ -1595,17 +1607,18 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             _selectedTrackId.value
         }
         val slot = TrackEffectSlot(
-            id = "slot_${System.currentTimeMillis()}",
+            id = "slot_${System.currentTimeMillis()}_${slotIdCounter.getAndIncrement()}",
             effectId = fx.id,
             effectName = customName ?: fx.name,
             isVstBridge = isVstBridge
         )
+        val targetName = _project.value.tracks.firstOrNull { it.id == resolvedId }?.name ?: "Track"
         commitProjectUpdate { proj ->
             proj.copy(tracks = proj.tracks.map { trk ->
                 if (trk.id == resolvedId) trk.copy(effects = trk.effects + slot) else trk
             })
         }
-        showStatus("Inserted ${slot.effectName}")
+        showStatus("Inserted ${slot.effectName} on '$targetName'")
     }
 
     fun toggleEffectBypass(trackId: String, slotId: String) {
@@ -1690,6 +1703,137 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     fun openHyperPatcher() {
         _patcherSubMode.value = 3
         _activeTab.value = StudioTab.PATCHER
+    }
+
+    // --- Gross Beat–inspired Plugins: ChronoGate X (100 features) & BeatWarp PRO (100 features) ---
+
+    private fun updateGrossBeat(
+        pluginId: GrossBeatPluginId,
+        transform: (GrossBeatPluginState) -> GrossBeatPluginState
+    ) {
+        when (pluginId) {
+            GrossBeatPluginId.CHRONOGATE_X -> {
+                val next = transform(_chronoGateState.value)
+                _chronoGateState.value = next
+                dspEngine.updateChronoGateState(next)
+            }
+            GrossBeatPluginId.BEATWARP_PRO -> {
+                val next = transform(_beatWarpState.value)
+                _beatWarpState.value = next
+                dspEngine.updateBeatWarpState(next)
+            }
+        }
+    }
+
+    fun getGrossBeatPlayheadPhase(): Float = dspEngine.getGrossBeatPlayheadPhase()
+
+    fun toggleGrossBeatEnabled(pluginId: GrossBeatPluginId) {
+        updateGrossBeat(pluginId) { it.copy(enabled = !it.enabled) }
+        val active = if (pluginId == GrossBeatPluginId.CHRONOGATE_X) _chronoGateState.value.enabled else _beatWarpState.value.enabled
+        showStatus(if (active) "${pluginId.displayName} enabled on live master bus" else "${pluginId.displayName} bypassed")
+    }
+
+    fun setGrossBeatEnvelopeMode(pluginId: GrossBeatPluginId, mode: GrossBeatEnvelopeMode) {
+        updateGrossBeat(pluginId) { it.copy(envelopeMode = mode) }
+    }
+
+    fun selectGrossBeatSlot(pluginId: GrossBeatPluginId, slotIndex: Int) {
+        val safeIdx = slotIndex.coerceIn(0, GrossBeatCatalog.SLOTS_PER_BANK - 1)
+        updateGrossBeat(pluginId) { st ->
+            if (st.envelopeMode == GrossBeatEnvelopeMode.TIME) {
+                val slot = GrossBeatCatalog.timeSlots36[safeIdx]
+                st.copy(activeTimeSlot = safeIdx, timeNodes = slot.defaultNodes)
+            } else {
+                val slot = GrossBeatCatalog.volumeSlots36[safeIdx]
+                st.copy(activeVolumeSlot = safeIdx, volumeNodes = slot.defaultNodes)
+            }
+        }
+    }
+
+    fun updateGrossBeatNodes(pluginId: GrossBeatPluginId, nodes: List<GrossBeatNode>) {
+        if (nodes.isEmpty()) return
+        val sorted = nodes.map { GrossBeatNode(it.x.coerceIn(0f, 1f), it.y.coerceIn(0f, 1f)) }.sortedBy { it.x }
+        updateGrossBeat(pluginId) { st ->
+            if (st.envelopeMode == GrossBeatEnvelopeMode.TIME) {
+                st.copy(timeNodes = sorted)
+            } else {
+                st.copy(volumeNodes = sorted)
+            }
+        }
+    }
+
+    fun updateGrossBeatFeature(pluginId: GrossBeatPluginId, featureId: String, value: Float) {
+        val spec = GrossBeatCatalog.featuresFor(pluginId).firstOrNull { it.id == featureId }
+        val clamped = if (spec != null) value.coerceIn(spec.min, spec.max) else value
+        updateGrossBeat(pluginId) { st ->
+            val updatedMap = st.featureValues + (featureId to clamped)
+            val isMasterWet = featureId == "cgx_f091" || featureId == "bwp_f091"
+            st.copy(
+                featureValues = updatedMap,
+                wetMix = if (isMasterWet) (clamped / 100f).coerceIn(0f, 1f) else st.wetMix
+            )
+        }
+    }
+
+    fun setGrossBeatWetMix(pluginId: GrossBeatPluginId, wetMix: Float) {
+        val clamped = wetMix.coerceIn(0f, 1f)
+        val wetId = if (pluginId == GrossBeatPluginId.CHRONOGATE_X) "cgx_f091" else "bwp_f091"
+        updateGrossBeat(pluginId) { st ->
+            st.copy(
+                wetMix = clamped,
+                featureValues = st.featureValues + (wetId to clamped * 100f)
+            )
+        }
+    }
+
+    fun setGrossBeatCategoryIndex(pluginId: GrossBeatPluginId, categoryIndex: Int) {
+        updateGrossBeat(pluginId) { it.copy(selectedCategoryIndex = categoryIndex.coerceIn(0, 10)) }
+    }
+
+    fun toggleGrossBeatBrake(pluginId: GrossBeatPluginId) {
+        updateGrossBeat(pluginId) { it.copy(momentaryBrake = !it.momentaryBrake) }
+    }
+
+    fun toggleGrossBeatReverse(pluginId: GrossBeatPluginId) {
+        updateGrossBeat(pluginId) { it.copy(momentaryReverse = !it.momentaryReverse) }
+    }
+
+    fun toggleGrossBeatStutter(pluginId: GrossBeatPluginId) {
+        updateGrossBeat(pluginId) { it.copy(momentaryStutter = !it.momentaryStutter) }
+    }
+
+    fun randomizeGrossBeat(pluginId: GrossBeatPluginId) {
+        val rng = java.util.Random()
+        val timeIdx = 1 + rng.nextInt(GrossBeatCatalog.SLOTS_PER_BANK - 1)
+        val volIdx = 1 + rng.nextInt(GrossBeatCatalog.SLOTS_PER_BANK - 1)
+        val features = GrossBeatCatalog.featuresFor(pluginId)
+        updateGrossBeat(pluginId) { st ->
+            val newValues = st.featureValues.toMutableMap()
+            features.forEach { spec ->
+                // Keep safety/output trims stable while creatively perturbing DSP parameters
+                if (spec.index <= 90 && rng.nextFloat() < 0.35f) {
+                    val span = spec.max - spec.min
+                    val delta = (rng.nextFloat() - 0.5f) * span * 0.45f
+                    newValues[spec.id] = (spec.defaultValue + delta).coerceIn(spec.min, spec.max)
+                }
+            }
+            st.copy(
+                enabled = true,
+                activeTimeSlot = timeIdx,
+                activeVolumeSlot = volIdx,
+                timeNodes = GrossBeatCatalog.timeSlots36[timeIdx].defaultNodes,
+                volumeNodes = GrossBeatCatalog.volumeSlots36[volIdx].defaultNodes,
+                featureValues = newValues
+            )
+        }
+        showStatus("Randomized ${pluginId.displayName} (slot #${timeIdx + 1} / #${volIdx + 1})")
+    }
+
+    fun resetGrossBeat(pluginId: GrossBeatPluginId) {
+        updateGrossBeat(pluginId) {
+            GrossBeatCatalog.defaultState(pluginId).copy(enabled = it.enabled)
+        }
+        showStatus("Reset ${pluginId.displayName} to factory defaults")
     }
 
     fun toggleHyperOverpower() {
@@ -2142,7 +2286,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             }
             if (result.importedPlugins.isNotEmpty()) {
                 val merged = (result.importedPlugins + _importedPlugins.value)
-                    .distinctBy { it.fileName.lowercase() }
+                    .distinctBy { it.id }
                 _importedPlugins.value = merged
                 withContext(Dispatchers.IO) {
                     PluginMetadataParser.saveRegistry(getApplication(), merged)
@@ -2217,6 +2361,34 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             PluginMetadataParser.saveRegistry(getApplication(), updated)
         }
         showStatus("Removed imported plugin entry")
+    }
+
+    fun addCustomVstPlugin(
+        name: String,
+        formatTag: String,
+        category: String,
+        insertToTrackId: String? = null
+    ) {
+        val entry = PluginMetadataParser.createCustomPluginEntry(
+            rawName = name,
+            formatTag = formatTag,
+            category = category
+        )
+        val merged = (listOf(entry) + _importedPlugins.value).distinctBy { it.id }
+        _importedPlugins.value = merged
+        viewModelScope.launch(Dispatchers.IO) {
+            PluginMetadataParser.saveRegistry(getApplication(), merged)
+        }
+        if (insertToTrackId != null) {
+            addEffectToTrack(
+                trackId = insertToTrackId,
+                effectId = entry.mappedEffectId,
+                isVstBridge = true,
+                customName = entry.name
+            )
+        } else {
+            showStatus("Added ${entry.formatTag} bridge plugin: ${entry.name}")
+        }
     }
 
     // Custom Texture Packs

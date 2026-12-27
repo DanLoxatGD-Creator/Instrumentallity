@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import com.example.catalog.StudioCatalog
 import com.example.model.DawProject
 import com.example.model.DawTrack
+import com.example.model.ImportedPluginInfo
 import com.example.model.MasterSuiteSettings
 import com.example.ui.theme.LocalStudioColors
 import com.example.ui.theme.ReadexProFontFamily
@@ -83,7 +85,10 @@ fun MixerScreen(
     onToggleEffectBypass: (String, String) -> Unit,
     onRemoveEffect: (String, String) -> Unit,
     onMasterVolumeChange: (Float) -> Unit,
-    onUpdateMasterSuite: ((MasterSuiteSettings) -> MasterSuiteSettings) -> Unit
+    onUpdateMasterSuite: ((MasterSuiteSettings) -> MasterSuiteSettings) -> Unit,
+    importedPlugins: List<ImportedPluginInfo> = emptyList(),
+    onAddVstEffect: (trackId: String, effectId: String, customName: String) -> Unit = { tId, fxId, _ -> onAddEffect(tId, fxId) },
+    onImportVstFile: () -> Unit = {}
 ) {
     val studioColors = LocalStudioColors.current
 
@@ -142,7 +147,10 @@ fun MixerScreen(
                         onToggleArm = { onToggleArm(track.id) },
                         onAddEffect = { fxId -> onAddEffect(track.id, fxId) },
                         onToggleEffectBypass = { slotId -> onToggleEffectBypass(track.id, slotId) },
-                        onRemoveEffect = { slotId -> onRemoveEffect(track.id, slotId) }
+                        onRemoveEffect = { slotId -> onRemoveEffect(track.id, slotId) },
+                        importedPlugins = importedPlugins,
+                        onAddVstEffect = { fxId, name -> onAddVstEffect(track.id, fxId, name) },
+                        onImportVstFile = onImportVstFile
                     )
                     Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(studioColors.borderSubtle))
                 }
@@ -177,7 +185,10 @@ private fun MixerChannelStrip(
     onToggleArm: () -> Unit,
     onAddEffect: (String) -> Unit,
     onToggleEffectBypass: (String) -> Unit,
-    onRemoveEffect: (String) -> Unit
+    onRemoveEffect: (String) -> Unit,
+    importedPlugins: List<ImportedPluginInfo>,
+    onAddVstEffect: (String, String) -> Unit,
+    onImportVstFile: () -> Unit
 ) {
     val studioColors = LocalStudioColors.current
     val trackColor = TrackPalette[track.colorIndex % TrackPalette.size]
@@ -246,8 +257,74 @@ private fun MixerChannelStrip(
                     DropdownMenu(
                         expanded = showFxPicker,
                         onDismissRequest = { showFxPicker = false },
-                        modifier = Modifier.height(300.dp)
+                        modifier = Modifier.height(340.dp)
                     ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    "Import VST (.pinst / .vst3 / .dll / .clap)...",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            },
+                            onClick = {
+                                showFxPicker = false
+                                onImportVstFile()
+                            }
+                        )
+                        HorizontalDivider(color = studioColors.borderSubtle)
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    "IMPORTED & BRIDGE VSTs",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            },
+                            enabled = false,
+                            onClick = {}
+                        )
+                        importedPlugins.forEach { plugin ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        "[${plugin.formatTag}] ${plugin.name}",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                },
+                                onClick = {
+                                    onAddVstEffect(plugin.mappedEffectId, plugin.name)
+                                    showFxPicker = false
+                                }
+                            )
+                        }
+                        StudioCatalog.vstBridgeCatalog.forEach { vst ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        "[${vst.formatTag}] ${vst.name}",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                },
+                                onClick = {
+                                    onAddVstEffect(vst.mappedEffectId, vst.name)
+                                    showFxPicker = false
+                                }
+                            )
+                        }
+                        HorizontalDivider(color = studioColors.borderSubtle)
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    "BUILT-IN FX (${StudioCatalog.effects90.size})",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            },
+                            enabled = false,
+                            onClick = {}
+                        )
                         StudioCatalog.effects90.forEach { fx ->
                             DropdownMenuItem(
                                 text = { Text("#${fx.index} ${fx.name}", style = MaterialTheme.typography.bodySmall) },

@@ -25,7 +25,7 @@
     <string name="settings_language">Langue</string>
     <string name="settings_latency">Moteur Audio &amp; Latence</string>
     <string name="settings_midi">Contrôleurs MIDI &amp; Interfaces</string>
-    <string name="settings_license">Code fermé (Tous droits réservés)</string>
+    <string name="settings_license">Licence MIT (Open Source)</string>
     <string name="mic_permission_rationale">L\'autorisation du microphone est requise pour l\'enregistrement multipiste.</string>
     <string name="grant_permission">Autoriser Micro</string>
 </resources>

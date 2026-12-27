@@ -204,7 +204,12 @@ object AuthProvidersManager {
 
     private fun configuredClientId(rawValue: String, placeholder: String): String {
         val trimmed = rawValue.trim().trim('"')
-        return if (trimmed.isBlank() || trimmed == placeholder || trimmed.startsWith("YOUR_")) "" else trimmed
+        return if (
+            trimmed.isBlank() ||
+            trimmed.equals("unknown", ignoreCase = true) ||
+            trimmed == placeholder ||
+            trimmed.startsWith("YOUR_", ignoreCase = true)
+        ) "" else trimmed
     }
 
     suspend fun launchDiscordSignIn(activity: Activity): OAuthLaunchOutcome {

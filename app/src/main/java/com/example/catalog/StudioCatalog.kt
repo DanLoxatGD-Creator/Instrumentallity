@@ -253,12 +253,12 @@ object StudioCatalog {
     }
 
     val vstBridgeCatalog = listOf(
-        VstPluginBridgeItem("vst_1", "PulseSerum Wavetable Bridge", "PulseAudio Open", "VST3-Bridge", "Synth", 64),
-        VstPluginBridgeItem("vst_2", "FabCurve Dynamic EQ-64", "OpenDSP Lab", "VST3-Bridge", "EQ/Filter", 32),
-        VstPluginBridgeItem("vst_3", "Valhalla-Style Shimmer Space", "OpenDSP Lab", "AUv3-Compat", "Reverb", 128),
-        VstPluginBridgeItem("vst_4", "OTT Multiband Upward Comp", "PulseAudio Open", "Native-DSP", "Dynamics", 64),
-        VstPluginBridgeItem("vst_5", "TapeSat J37 Saturator", "OpenDSP Lab", "VST3-Bridge", "Saturation", 16),
-        VstPluginBridgeItem("vst_6", "MicroPitch Stereo Doubler", "PulseAudio Open", "AUv3-Compat", "Spatial", 48)
+        VstPluginBridgeItem("vst_1", "PulseSerum Wavetable Bridge", "PulseAudio Open", "VST3-Bridge", "Synth", 64, "fx_41"),
+        VstPluginBridgeItem("vst_2", "FabCurve Dynamic EQ-64", "OpenDSP Lab", "VST3-Bridge", "EQ/Filter", 32, "fx_11"),
+        VstPluginBridgeItem("vst_3", "Valhalla-Style Shimmer Space", "OpenDSP Lab", "AUv3-Compat", "Reverb", 128, "fx_31"),
+        VstPluginBridgeItem("vst_4", "OTT Multiband Upward Comp", "PulseAudio Open", "Native-DSP", "Dynamics", 64, "fx_01"),
+        VstPluginBridgeItem("vst_5", "TapeSat J37 Saturator", "OpenDSP Lab", "VST3-Bridge", "Saturation", 16, "fx_51"),
+        VstPluginBridgeItem("vst_6", "MicroPitch Stereo Doubler", "PulseAudio Open", "AUv3-Compat", "Spatial", 48, "fx_71")
     )
 
     fun createDefaultProject(): DawProject {

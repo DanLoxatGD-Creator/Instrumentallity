@@ -27,6 +27,7 @@ import com.example.model.DawTrack
 import com.example.model.DrumKitPreset
 import com.example.model.DrumVoiceRole
 import com.example.model.DrumbreakPreset
+import com.example.model.GrossBeatPluginState
 import com.example.model.InstrumentPreset
 import com.example.model.PatcherNodeType
 import com.example.model.SlicerDspRole
@@ -252,6 +253,19 @@ class AudioDspEngine(private val context: Context) {
     // Live interactive voices (Piano Roll touch, MPC pads, MIDI controllers)
     private val liveSynthVoices = ConcurrentHashMap<String, LiveVoice>()
     private val liveDrumVoices = ConcurrentHashMap<String, DrumTriggerVoice>()
+
+    // Dual Gross Beat–inspired real-time engines (ChronoGate X & BeatWarp PRO, 200 features total)
+    private val grossBeatEngine = GrossBeatDspEngine()
+
+    fun updateChronoGateState(state: GrossBeatPluginState) {
+        grossBeatEngine.updateChronoGateState(state)
+    }
+
+    fun updateBeatWarpState(state: GrossBeatPluginState) {
+        grossBeatEngine.updateBeatWarpState(state)
+    }
+
+    fun getGrossBeatPlayheadPhase(): Float = grossBeatEngine.liveBeatPhase
 
     // Cached decoded PCM audio samples (mono float -1..1 + native sample rate) keyed by file path
     private val loadedSampleCache = ConcurrentHashMap<String, CachedAudioSample>()
@@ -880,10 +894,19 @@ class AudioDspEngine(private val context: Context) {
                 val sortedPanPts = sortedAutomationPoints(track, AutomationParameter.PAN)
                 val sortedCutoffPts = sortedAutomationPoints(track, AutomationParameter.FILTER_CUTOFF)
 
-                val delayBuf = if (trackEffects.any { it.first.delayMs > 1f }) {
+                val delayBuf = if (trackEffects.any { it.first.delayMs > 1f || it.first.reverbMix > 0.01f || it.first.chorusDepth > 0.01f }) {
                     trackDelayBuffers.getOrPut(track.id) { FloatArray(48000) }
                 } else null
                 var delayCursor = trackDelayCursors[track.id] ?: 0
+                val fxStereoWidth = if (trackEffects.isEmpty()) 1f else {
+                    trackEffects.fold(1f) { acc, (fx, mix) ->
+                        acc + (fx.stereoWidth - 1f) * mix
+                    }.coerceIn(0.25f, 2.0f)
+                }
+                var compEnv = 0f
+                var fxLpState = 0f
+                var fxHpState = 0f
+                var fxHpPrev = 0f
 
                 var trackPeak = 0f
                 var lpState = trackLowPassState[track.id] ?: 0f
@@ -1055,6 +1078,28 @@ class AudioDspEngine(private val context: Context) {
                     // Apply Track Insert FX
                     for ((fx, mix) in trackEffects) {
                         var wet = processed
+                        if (fx.lowCutHz > 25f) {
+                            val hpAlpha = (1f - (fx.lowCutHz / (sampleRate * 0.5f))).coerceIn(0.5f, 0.995f)
+                            fxHpState = hpAlpha * (fxHpState + wet - fxHpPrev)
+                            fxHpPrev = wet
+                            wet = fxHpState
+                        }
+                        if (fx.highCutHz < 18000f) {
+                            val lpAlpha = ((fx.highCutHz / 18000f) * 0.85f + 0.05f).coerceIn(0.04f, 0.96f)
+                            fxLpState += lpAlpha * (wet - fxLpState)
+                            wet = fxLpState
+                        }
+                        if (fx.compressionRatio > 1.01f) {
+                            val absWet = abs(wet)
+                            compEnv = if (absWet > compEnv) compEnv * 0.85f + absWet * 0.15f else compEnv * 0.9985f + absWet * 0.0015f
+                            val threshold = 0.25f
+                            if (compEnv > threshold) {
+                                val over = compEnv - threshold
+                                val target = threshold + over / fx.compressionRatio.coerceIn(1.01f, 20f)
+                                val gain = (target / compEnv).coerceIn(0.25f, 1f)
+                                wet *= gain * 1.18f // slight makeup gain
+                            }
+                        }
                         if (fx.drive > 0.01f) {
                             wet = tanh(wet * (1f + fx.drive * 4f + patcherFxDrive * 1.5f))
                         }
@@ -1062,13 +1107,32 @@ class AudioDspEngine(private val context: Context) {
                             val levels = (1 shl fx.bitCrushBits.coerceIn(3, 15)).toFloat()
                             wet = kotlin.math.round(wet * levels) / levels
                         }
-                        if (fx.delayMs > 1f && delayBuf != null) {
-                            val delaySamples = ((fx.delayMs / 1000f) * sampleRate).toInt().coerceIn(1, delayBuf.size - 1)
-                            val readIdx = (delayCursor - delaySamples + delayBuf.size) % delayBuf.size
-                            val delayed = delayBuf[readIdx]
-                            delayBuf[delayCursor] = (wet + delayed * fx.delayFeedback).coerceIn(-1f, 1f)
-                            delayCursor = (delayCursor + 1) % delayBuf.size
-                            wet += delayed * 0.5f
+                        if (delayBuf != null && (fx.delayMs > 1f || fx.reverbMix > 0.01f || fx.chorusDepth > 0.01f)) {
+                            val bufLen = delayBuf.size
+                            var fbWrite = wet
+                            if (fx.delayMs > 1f) {
+                                val delaySamples = ((fx.delayMs / 1000f) * sampleRate).toInt().coerceIn(1, bufLen - 1)
+                                val readIdx = (delayCursor - delaySamples + bufLen) % bufLen
+                                val delayed = delayBuf[readIdx]
+                                fbWrite += delayed * fx.delayFeedback
+                                wet += delayed * 0.5f
+                            }
+                            if (fx.chorusDepth > 0.01f) {
+                                val mod = sin(2.0 * PI * 1.6 * absSample / sampleRate).toFloat()
+                                val chorusSamples = (sampleRate * (0.014f + 0.006f * fx.chorusDepth * mod)).toInt().coerceIn(1, bufLen - 1)
+                                val cIdx = (delayCursor - chorusSamples + bufLen) % bufLen
+                                wet = wet * 0.72f + delayBuf[cIdx] * (0.45f * fx.chorusDepth.coerceIn(0f, 1f))
+                            }
+                            if (fx.reverbMix > 0.01f) {
+                                val t1 = (delayCursor - (sampleRate * 0.037f).toInt() + bufLen) % bufLen
+                                val t2 = (delayCursor - (sampleRate * 0.071f).toInt() + bufLen) % bufLen
+                                val t3 = (delayCursor - (sampleRate * 0.123f).toInt() + bufLen) % bufLen
+                                val verb = (delayBuf[t1] * 0.45f + delayBuf[t2] * 0.35f + delayBuf[t3] * 0.25f)
+                                wet += verb * (fx.reverbMix.coerceIn(0f, 1f) * 0.85f)
+                                fbWrite += verb * (0.38f * fx.reverbMix.coerceIn(0f, 1f))
+                            }
+                            delayBuf[delayCursor] = fbWrite.coerceIn(-1f, 1f)
+                            delayCursor = (delayCursor + 1) % bufLen
                         }
                         processed = processed * (1f - mix) + wet * mix
                     }
@@ -1077,8 +1141,20 @@ class AudioDspEngine(private val context: Context) {
                     val effectivePan = (autoPan + drumPanBias).coerceIn(-1f, 1f)
                     val panL = cos((effectivePan + 1f) * PI / 4.0).toFloat()
                     val panR = sin((effectivePan + 1f) * PI / 4.0).toFloat()
-                    val finalL = processed * autoVol * panL
-                    val finalR = processed * autoVol * panR
+                    var finalL = processed * autoVol * panL
+                    var finalR = processed * autoVol * panR
+                    if (abs(fxStereoWidth - 1f) > 0.02f) {
+                        val decor = if (delayBuf != null) {
+                            val dIdx = (delayCursor - 512 + delayBuf.size) % delayBuf.size
+                            delayBuf[dIdx] * 0.28f * (fxStereoWidth - 1f).coerceIn(0f, 1f) * autoVol
+                        } else {
+                            sin(2.0 * PI * 0.35 * absSample / sampleRate).toFloat() * processed * 0.16f * (fxStereoWidth - 1f) * autoVol
+                        }
+                        val mid = (finalL + finalR) * 0.5f
+                        val side = ((finalL - finalR) * 0.5f + decor) * fxStereoWidth
+                        finalL = (mid + side).coerceIn(-1.5f, 1.5f)
+                        finalR = (mid - side).coerceIn(-1.5f, 1.5f)
+                    }
                     destL[i] += finalL
                     destR[i] += finalR
                     trackPeak = max(trackPeak, max(abs(finalL), abs(finalR)))
@@ -1276,6 +1352,9 @@ class AudioDspEngine(private val context: Context) {
             }
             toRemove.forEach { liveDrumVoices.remove(it) }
         }
+
+        // Apply dual Gross Beat–inspired engines (ChronoGate X -> BeatWarp PRO)
+        grossBeatEngine.processBlock(outL, outR, frames, sampleRate, project.bpm)
 
         // Apply Master FX Suite (Saturator, Stereo Width, Bus Comp, Limiter)
         val master = project.masterSuite

@@ -25,7 +25,7 @@
     <string name="settings_language">Bahasa Antara Muka</string>
     <string name="settings_latency">Enjin Audio &amp; Pendaman</string>
     <string name="settings_midi">Pengawal MIDI &amp; Antara Muka</string>
-    <string name="settings_license">Sumber Tertutup (Hak Cipta Terpelihara)</string>
+    <string name="settings_license">Lesen MIT (Sumber Terbuka)</string>
     <string name="mic_permission_rationale">Kebenaran mikrofon diperlukan untuk rakaman audio berbilang trek.</string>
     <string name="grant_permission">Benarkan Mikrofon</string>
 </resources>

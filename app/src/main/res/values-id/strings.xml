@@ -25,7 +25,7 @@
     <string name="settings_language">Bahasa Antarmuka</string>
     <string name="settings_latency">Mesin Audio &amp; Latensi</string>
     <string name="settings_midi">Kontroler MIDI &amp; Interface</string>
-    <string name="settings_license">Sumber Tertutup (Hak Cipta Dilindungi)</string>
+    <string name="settings_license">Lisensi MIT (Sumber Terbuka)</string>
     <string name="mic_permission_rationale">Izin mikrofon diperlukan untuk rekaman multi-track.</string>
     <string name="grant_permission">Izinkan Mikrofon</string>
 </resources>

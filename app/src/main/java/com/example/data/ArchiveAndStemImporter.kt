@@ -64,16 +64,17 @@ class ArchiveAndStemImporter(
         projectBpm: Float,
         timeDivision: Int = 4
     ): ArchiveImportResult = withContext(Dispatchers.IO) {
-        val rawName = queryDisplayName(uri) ?: "imported_asset_${System.currentTimeMillis()}"
+        val rawName = (queryDisplayName(uri) ?: "imported_asset_${System.currentTimeMillis()}").trim()
         val safeBaseName = rawName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
         val lower = safeBaseName.lowercase()
         val mimeType = runCatching { context.contentResolver.getType(uri)?.lowercase() }.getOrNull().orEmpty()
+        val knownSize = queryFileSize(uri)
         val tempFile = File(importRootDir, "src_${System.currentTimeMillis()}_$safeBaseName")
 
         try {
             if (PluginMetadataParser.isPluginExtension(lower)) {
                 val pair = context.contentResolver.openInputStream(uri)?.use { input ->
-                    PluginMetadataParser.readHeaderBounded(input)
+                    PluginMetadataParser.readHeaderFast(input, knownSizeBytes = knownSize)
                 } ?: return@withContext ArchiveImportResult(false, emptyList(), null, null, "Unable to read selected plugin file.")
 
                 val plugin = PluginMetadataParser.inspectBytes(rawName, pair.first, pair.second)
@@ -182,14 +183,35 @@ class ArchiveAndStemImporter(
                     }
                 }
                 else -> {
-                    val detected = tryImportInstFallback(tempFile, projectBpm, timeDivision)
-                    detected ?: ArchiveImportResult(
-                        false,
-                        emptyList(),
-                        null,
-                        null,
-                        "Unsupported extension: $rawName. Use .mid, .smf, .wav, .mp3, .ogg, .inst, .instdrum, .sf/.sf2, ZIP/RAR/7Z, .viz, or .DLL/.CLAP"
-                    )
+                    val pluginHeader = runCatching {
+                        tempFile.inputStream().use {
+                            PluginMetadataParser.readHeaderFast(it, knownSizeBytes = tempFile.length()).first
+                        }
+                    }.getOrNull()
+                    if (pluginHeader != null && PluginMetadataParser.hasPluginBinaryHint(pluginHeader)) {
+                        val plugin = PluginMetadataParser.inspectBytes(
+                            rawFileName = rawName,
+                            headerBytes = pluginHeader,
+                            totalBytes = maxOf(knownSize, tempFile.length())
+                        )
+                        ArchiveImportResult(
+                            success = true,
+                            importedStems = emptyList(),
+                            importedAveePreset = null,
+                            importedProject = null,
+                            message = "Imported ${plugin.formatTag} metadata: ${plugin.name} (${plugin.architecture}) → mapped to ${plugin.mappedEffectName}",
+                            importedPlugins = listOf(plugin)
+                        )
+                    } else {
+                        val detected = tryImportInstFallback(tempFile, projectBpm, timeDivision)
+                        detected ?: ArchiveImportResult(
+                            false,
+                            emptyList(),
+                            null,
+                            null,
+                            "Unsupported extension: $rawName. Use .mid, .smf, .wav, .mp3, .ogg, .inst, .instdrum, .sf/.sf2, ZIP/RAR/7Z, .viz, or .pinst/.vst3/.vst/.dll/.clap/.au"
+                        )
+                    }
                 }
             }
         } catch (t: Throwable) {
@@ -200,12 +222,16 @@ class ArchiveAndStemImporter(
     }
 
     private fun tryImportInstFallback(file: File, projectBpm: Float, timeDivision: Int): ArchiveImportResult? {
-        val header = ByteArray(2)
+        val header = ByteArray(4)
         val bytesRead = file.inputStream().use { it.read(header) }
-        val isZipArchive = bytesRead == 2 && header[0] == 0x50.toByte() && header[1] == 0x4B.toByte()
+        val isZipArchive = bytesRead >= 2 && header[0] == 0x50.toByte() && header[1] == 0x4B.toByte()
         if (isZipArchive) {
             val zipRes = extractZipArchive(file, projectBpm, timeDivision)
             if (zipRes.importedProject != null || zipRes.success) return zipRes
+        }
+        // Avoid reading huge or native binary files into memory as text
+        if (file.length() > 16_000_000L || isLikelyBinaryHeader(header, bytesRead)) {
+            return null
         }
         val text = runCatching { file.readText().trim() }.getOrNull().orEmpty()
         if (text.startsWith("{") && text.contains("\"tracks\"")) {
@@ -219,6 +245,25 @@ class ArchiveAndStemImporter(
             )
         }
         return null
+    }
+
+    private fun isLikelyBinaryHeader(header: ByteArray, readCount: Int): Boolean {
+        if (readCount < 2) return false
+        if (header[0] == 0x4D.toByte() && header[1] == 0x5A.toByte()) return true // MZ/PE
+        if (readCount >= 4 && header[0] == 0x7F.toByte() && header[1] == 'E'.code.toByte() &&
+            header[2] == 'L'.code.toByte() && header[3] == 'F'.code.toByte()
+        ) return true // ELF
+        if (readCount >= 4) {
+            val magicBE = ((header[0].toInt() and 0xFF) shl 24) or
+                ((header[1].toInt() and 0xFF) shl 16) or
+                ((header[2].toInt() and 0xFF) shl 8) or
+                (header[3].toInt() and 0xFF)
+            if (magicBE == 0xFEEDFACE.toInt() || magicBE == 0xFEEDFACF.toInt() ||
+                magicBE == 0xCEFAEDFE.toInt() || magicBE == 0xCFFAEDFE.toInt() ||
+                magicBE == 0xCAFEBABE.toInt()
+            ) return true // Mach-O
+        }
+        return false
     }
 
     private fun importInstProjectFile(file: File, projectBpm: Float, timeDivision: Int): ArchiveImportResult {
@@ -291,7 +336,7 @@ class ArchiveAndStemImporter(
             var entry = zis.nextEntry
             while (entry != null) {
                 if (!entry.isDirectory) {
-                    val safeFile = safeResolve(extractedDir, entry.name)
+                    val safeFile = safeResolve(extractedDir, entry.name.replace('\\', '/'))
                     val lower = safeFile.name.lowercase()
                     if (PluginMetadataParser.isPluginExtension(lower)) {
                         val (header, total) = PluginMetadataParser.readHeaderBounded(zis)
@@ -378,7 +423,7 @@ class ArchiveAndStemImporter(
             var entry = sz.nextEntry
             while (entry != null) {
                 if (!entry.isDirectory) {
-                    val safeFile = safeResolve(extractedDir, entry.name)
+                    val safeFile = safeResolve(extractedDir, entry.name.replace('\\', '/'))
                     safeFile.parentFile?.mkdirs()
                     FileOutputStream(safeFile).use { fos ->
                         val buf = ByteArray(8192)
@@ -455,7 +500,7 @@ class ArchiveAndStemImporter(
                 var fh = archive.nextFileHeader()
                 while (fh != null) {
                     if (!fh.isDirectory) {
-                        val safeFile = safeResolve(extractedDir, fh.fileName)
+                        val safeFile = safeResolve(extractedDir, fh.fileName.replace('\\', '/'))
                         safeFile.parentFile?.mkdirs()
                         FileOutputStream(safeFile).use { fos -> archive.extractFile(fh, fos) }
                         val lower = safeFile.name.lowercase()
@@ -916,5 +961,14 @@ class ArchiveAndStemImporter(
             if (idx >= 0 && cursor.moveToFirst()) return cursor.getString(idx)
         }
         return uri.lastPathSegment
+    }
+
+    private fun queryFileSize(uri: Uri): Long {
+        return runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                val idx = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (idx >= 0 && cursor.moveToFirst() && !cursor.isNull(idx)) cursor.getLong(idx) else -1L
+            } ?: -1L
+        }.getOrDefault(-1L)
     }
 }

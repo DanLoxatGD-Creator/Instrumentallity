@@ -894,7 +894,7 @@ fun SettingsScreen(
 
         Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(studioColors.borderSubtle))
 
-        // Right Column: MIDI & Audio Interfaces, Offline Sync Notice, Proprietary License
+        // Right Column: MIDI & Audio Interfaces, Offline Sync Notice, MIT License
         Surface(
             color = studioColors.panelHeader,
             shape = RoundedCornerShape(0.dp),
@@ -1110,7 +1110,7 @@ fun SettingsScreen(
 
                 Button(
                     onClick = { showLicenseDialog = true },
-                    modifier = Modifier.fillMaxWidth().testTag("proprietary_license_button")
+                    modifier = Modifier.fillMaxWidth().testTag("mit_license_button")
                 ) {
                     Text(stringResource(R.string.settings_license))
                 }
@@ -1121,10 +1121,10 @@ fun SettingsScreen(
     if (showLicenseDialog) {
         AlertDialog(
             onDismissRequest = { showLicenseDialog = false },
-            title = { Text("Proprietary License (Closed Source)") },
+            title = { Text("MIT License") },
             text = {
                 Text(
-                    text = "Closed Source — All Rights Reserved\n\nCopyright (c) 2026 Instrumentallity. All rights reserved.\n\nThis software, its source code, audio engines, sound banks, visual assets, and documentation are proprietary and confidential.\n\nUnauthorized copying, modification, redistribution, sublicensing, reverse engineering, or decompilation of this software or its source code, in whole or in part, is strictly prohibited without prior written permission from the copyright holder.",
+                    text = "MIT License\n\nCopyright (c) 2026 Instrumentallity\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
                     style = MaterialTheme.typography.bodySmall
                 )
             },

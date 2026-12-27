@@ -563,7 +563,8 @@ data class VstPluginBridgeItem(
     val vendor: String,
     val formatTag: String, // "VST3-Bridge", "AUv3-Compat", "Native-DSP"
     val category: String,
-    val latencySamples: Int
+    val latencySamples: Int,
+    val mappedEffectId: String = "fx_01"
 )
 
 @Immutable

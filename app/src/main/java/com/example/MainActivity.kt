@@ -422,6 +422,8 @@ fun PulseDawApp(
     val selectedTrackId by viewModel.selectedTrackId.collectAsStateWithLifecycle()
     val patcherSubMode by viewModel.patcherSubMode.collectAsStateWithLifecycle()
     val hyperPatcherState by viewModel.hyperPatcherState.collectAsStateWithLifecycle()
+    val chronoGateState by viewModel.chronoGateState.collectAsStateWithLifecycle()
+    val beatWarpState by viewModel.beatWarpState.collectAsStateWithLifecycle()
     val activeEurorackPluginId by viewModel.activeEurorackPluginId.collectAsStateWithLifecycle()
     val highlightedEurorackModuleId by viewModel.highlightedEurorackModuleId.collectAsStateWithLifecycle()
     val savedProjects by viewModel.savedProjects.collectAsStateWithLifecycle()
@@ -1062,7 +1064,12 @@ fun PulseDawApp(
                                     onToggleEffectBypass = { tId, sId -> viewModel.toggleEffectBypass(tId, sId) },
                                     onRemoveEffect = { tId, sId -> viewModel.removeEffectSlot(tId, sId) },
                                     onMasterVolumeChange = { viewModel.setMasterVolume(it) },
-                                    onUpdateMasterSuite = { viewModel.updateMasterSuite(it) }
+                                    onUpdateMasterSuite = { viewModel.updateMasterSuite(it) },
+                                    importedPlugins = importedPlugins,
+                                    onAddVstEffect = { tId, fxId, name ->
+                                        viewModel.addEffectToTrack(tId, fxId, isVstBridge = true, customName = name)
+                                    },
+                                    onImportVstFile = { importDocumentLauncher.launch(arrayOf("*/*")) }
                                 )
 
                                 StudioTab.PATCHER -> PatcherScreen(
@@ -1087,6 +1094,21 @@ fun PulseDawApp(
                                     onMutateHyperPatch = { viewModel.mutateHyperPatch() },
                                     onAuditionHyperPatcher = { viewModel.auditionHyperPatcher() },
                                     onLoadHyperPatcherToTrack = { viewModel.loadHyperPatcherToTrack() },
+                                    chronoGateState = chronoGateState,
+                                    beatWarpState = beatWarpState,
+                                    grossBeatPlayheadPhaseProvider = { viewModel.getGrossBeatPlayheadPhase() },
+                                    onToggleGrossBeatEnabled = { viewModel.toggleGrossBeatEnabled(it) },
+                                    onSetGrossBeatEnvelopeMode = { id, m -> viewModel.setGrossBeatEnvelopeMode(id, m) },
+                                    onSelectGrossBeatSlot = { id, idx -> viewModel.selectGrossBeatSlot(id, idx) },
+                                    onUpdateGrossBeatNodes = { id, nodes -> viewModel.updateGrossBeatNodes(id, nodes) },
+                                    onUpdateGrossBeatFeature = { id, fId, v -> viewModel.updateGrossBeatFeature(id, fId, v) },
+                                    onSetGrossBeatWetMix = { id, w -> viewModel.setGrossBeatWetMix(id, w) },
+                                    onSetGrossBeatCategoryIndex = { id, cat -> viewModel.setGrossBeatCategoryIndex(id, cat) },
+                                    onToggleGrossBeatBrake = { viewModel.toggleGrossBeatBrake(it) },
+                                    onToggleGrossBeatReverse = { viewModel.toggleGrossBeatReverse(it) },
+                                    onToggleGrossBeatStutter = { viewModel.toggleGrossBeatStutter(it) },
+                                    onRandomizeGrossBeat = { viewModel.randomizeGrossBeat(it) },
+                                    onResetGrossBeat = { viewModel.resetGrossBeat(it) },
                                     onMoveNode = { id, x, y -> viewModel.movePatcherNode(id, x, y) },
                                     onAddNode = { type, title -> viewModel.addPatcherNode(type, title) },
                                     onToggleBypass = { viewModel.togglePatcherNodeBypass(it) },
@@ -1294,6 +1316,14 @@ fun PulseDawApp(
                                         viewModel.dspEngine.triggerLiveNote("aud_$instId", 60, 0.85f, preset)
                                     },
                                     onImportStemsOrArchive = { importDocumentLauncher.launch(arrayOf("*/*")) },
+                                    onAddCustomVst = { name, formatTag, category, insertNow ->
+                                        viewModel.addCustomVstPlugin(
+                                            name = name,
+                                            formatTag = formatTag,
+                                            category = category,
+                                            insertToTrackId = if (insertNow) selectedTrackId else null
+                                        )
+                                    },
                                     onRemoveImportedPlugin = { pluginId -> viewModel.removeImportedPlugin(pluginId) },
                                     onOpenEurorackPlugin = { pluginId -> viewModel.openEurorackPlugin(pluginId) },
                                     onLoadEurorackPlugin = { plugin -> viewModel.loadEurorackPluginToTrack(plugin) },

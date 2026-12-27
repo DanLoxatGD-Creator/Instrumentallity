@@ -25,7 +25,7 @@
     <string name="settings_language">Язык интерфейса</string>
     <string name="settings_latency">Аудиодвижок и задержка</string>
     <string name="settings_midi">MIDI-контроллеры и интерфейсы</string>
-    <string name="settings_license">Закрытый исходный код (Все права защищены)</string>
+    <string name="settings_license">Лицензия MIT (Открытый код)</string>
     <string name="mic_permission_rationale">Разрешение на микрофон необходимо для многодорожечной записи звука.</string>
     <string name="grant_permission">Разрешить микрофон</string>
 </resources>

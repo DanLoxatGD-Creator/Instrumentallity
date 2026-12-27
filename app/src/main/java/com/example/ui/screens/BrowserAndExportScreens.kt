@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -157,6 +159,7 @@ fun BrowserScreen(
     onAddEffect: (String, String, Boolean, String?) -> Unit,
     onPreviewInstrument: (String) -> Unit,
     onImportStemsOrArchive: () -> Unit,
+    onAddCustomVst: (name: String, formatTag: String, category: String, insertNow: Boolean) -> Unit = { _, _, _, _ -> },
     onRemoveImportedPlugin: (String) -> Unit,
     onNewProject: () -> Unit,
     onSaveLocalProject: () -> Unit = {},
@@ -184,6 +187,7 @@ fun BrowserScreen(
     var selectedBreakCategory by remember { mutableStateOf<DrumbreakCategory?>(null) }
     var expandedPresetFolders by remember { mutableStateOf(setOf<String>()) }
     var joinSessionCode by remember { mutableStateOf("") }
+    var showAddCustomVstDialog by remember { mutableStateOf(false) }
 
     val activeTrack = project.tracks.firstOrNull { it.id == selectedTrackId } ?: project.tracks.firstOrNull()
     val activeTrackId = activeTrack?.id.orEmpty()
@@ -1140,18 +1144,17 @@ fun BrowserScreen(
                         }
                         LazyColumn(modifier = Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             item {
-                                Row(
+                                Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 4.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Surface(
                                         color = MaterialTheme.colorScheme.surfaceVariant,
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
-                                            .weight(1f)
+                                            .fillMaxWidth()
                                             .border(1.dp, studioColors.borderSubtle, RoundedCornerShape(8.dp))
                                     ) {
                                         Row(
@@ -1166,19 +1169,37 @@ fun BrowserScreen(
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Text(
-                                                text = "Import .DLL (VST2/VST3) or .CLAP files directly or inside ZIP/RAR/7Z. Metadata is parsed safely and mapped to DSP FX on '$activeTrackLabel'.",
+                                                text = "Import .PINST, .VST3, .VST, .DLL, .CLAP, or .AU files (or inside ZIP/RAR/7Z). Metadata is parsed read-only and mapped safely to native DSP FX on '$activeTrackLabel'.",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
-                                    Button(
-                                        onClick = onImportStemsOrArchive,
-                                        modifier = Modifier.testTag("browser_import_plugin_btn")
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text("Import .DLL / .CLAP", style = MaterialTheme.typography.labelSmall)
+                                        Button(
+                                            onClick = onImportStemsOrArchive,
+                                            modifier = Modifier
+                                                .heightIn(min = 48.dp)
+                                                .testTag("browser_import_plugin_btn")
+                                        ) {
+                                            Icon(Icons.Default.Archive, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("Import .PINST / .VST3 / .DLL", style = MaterialTheme.typography.labelSmall)
+                                        }
+                                        OutlinedButton(
+                                            onClick = { showAddCustomVstDialog = true },
+                                            modifier = Modifier
+                                                .heightIn(min = 48.dp)
+                                                .testTag("browser_add_custom_vst_btn")
+                                        ) {
+                                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("Add VST", style = MaterialTheme.typography.labelSmall)
+                                        }
                                     }
                                 }
                             }
@@ -1186,7 +1207,7 @@ fun BrowserScreen(
                             if (filteredImported.isNotEmpty()) {
                                 item {
                                     Text(
-                                        text = "IMPORTED .DLL / .CLAP PLUGINS (${filteredImported.size})",
+                                        text = "IMPORTED & CUSTOM VST PLUGINS (${filteredImported.size})",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.padding(start = 6.dp, top = 4.dp)
@@ -1216,7 +1237,7 @@ fun BrowserScreen(
                                             .border(1.dp, studioColors.borderSubtle, RoundedCornerShape(8.dp))
                                     ) {
                                         Text(
-                                            text = "No .DLL or .CLAP files imported yet. Tap 'Import .DLL / .CLAP' to scan plugin metadata and insert it into any track's FX rack.",
+                                            text = "No custom or imported VST plugins yet. Tap 'Import .PINST / .VST3 / .DLL' to scan plugin metadata, or 'Add VST' to create a custom .pinst bridge plugin for any track's FX rack.",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(12.dp)
@@ -1259,7 +1280,7 @@ fun BrowserScreen(
                                     title = vst.name,
                                     subtitle = "${vst.vendor} • ${vst.category} • ${vst.latencySamples} samples latency",
                                     actionLabel = "Insert VST",
-                                    onAction = { onAddEffect(activeTrackId, "fx_01", true, vst.name) }
+                                    onAction = { onAddEffect(activeTrackId, vst.mappedEffectId, true, vst.name) }
                                 )
                             }
 
@@ -1466,6 +1487,16 @@ fun BrowserScreen(
                 }
             }
         }
+    }
+
+    if (showAddCustomVstDialog) {
+        AddCustomVstDialog(
+            targetTrackLabel = activeTrackLabel,
+            onDismiss = { showAddCustomVstDialog = false },
+            onAdd = { name, formatTag, category, insertNow ->
+                onAddCustomVst(name, formatTag, category, insertNow)
+            }
+        )
     }
 }
 
@@ -1791,4 +1822,106 @@ fun MultiFormatExportDialog(
             }
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddCustomVstDialog(
+    targetTrackLabel: String,
+    onDismiss: () -> Unit,
+    onAdd: (name: String, formatTag: String, category: String, insertNow: Boolean) -> Unit
+) {
+    var pluginName by remember { mutableStateOf("") }
+    var selectedFormat by remember { mutableStateOf(PluginMetadataParser.CUSTOM_FORMAT_TAGS.first()) }
+    var selectedCategory by remember { mutableStateOf(PluginMetadataParser.CATEGORY_EFFECT_PRESETS.first().first) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Add VST Bridge Plugin",
+                style = MaterialTheme.typography.titleMedium
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Register a custom plugin entry mapped to native Kotlin DSP. Insert directly onto '$targetTrackLabel'.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = pluginName,
+                    onValueChange = { pluginName = it.take(48) },
+                    label = { Text("Plugin Name") },
+                    placeholder = { Text("e.g. WarmTape Pro") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("custom_vst_name_input")
+                )
+                Text("Format", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    PluginMetadataParser.CUSTOM_FORMAT_TAGS.forEach { tag ->
+                        FilterChip(
+                            selected = selectedFormat == tag,
+                            onClick = { selectedFormat = tag },
+                            label = { Text(tag, style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.testTag("custom_vst_fmt_${tag.lowercase()}")
+                        )
+                    }
+                }
+                Text("DSP Category", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    PluginMetadataParser.CATEGORY_EFFECT_PRESETS.forEach { (cat, _) ->
+                        FilterChip(
+                            selected = selectedCategory == cat,
+                            onClick = { selectedCategory = cat },
+                            label = { Text(cat, style = MaterialTheme.typography.labelSmall) }
+                        )
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        onAdd(pluginName.ifBlank { "Custom $selectedFormat" }, selectedFormat, selectedCategory, false)
+                        onDismiss()
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("custom_vst_add_only_btn")
+                ) {
+                    Text("Add")
+                }
+                Button(
+                    onClick = {
+                        onAdd(pluginName.ifBlank { "Custom $selectedFormat" }, selectedFormat, selectedCategory, true)
+                        onDismiss()
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("custom_vst_add_insert_btn")
+                ) {
+                    Text("Add & Insert")
+                }
+            }
+        }
+    )
 }

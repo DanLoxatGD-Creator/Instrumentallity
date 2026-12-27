@@ -25,7 +25,7 @@
     <string name="settings_language">界面语言</string>
     <string name="settings_latency">音频引擎与延迟</string>
     <string name="settings_midi">MIDI 控制器与接口</string>
-    <string name="settings_license">闭源商业版 (保留所有权利)</string>
+    <string name="settings_license">MIT 许可证 (开源)</string>
     <string name="mic_permission_rationale">多轨音频录音需要麦克风权限。</string>
     <string name="grant_permission">授予麦克风权限</string>
 </resources>

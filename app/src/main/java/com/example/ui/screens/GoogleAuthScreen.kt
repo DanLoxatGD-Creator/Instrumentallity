@@ -40,10 +40,10 @@ import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.OpenInNew
@@ -420,13 +420,6 @@ fun GoogleAuthScreen(
                                     cornerRadius = 10.dp,
                                     modifier = Modifier.testTag("auth_brand_logo")
                                 )
-                                Text(
-                                    text = "PRO MOBILE DAW • 90+90+90 + 400 BREAKS",
-                                    fontFamily = ReadexProFontFamily,
-                                    fontWeight = FontWeight.Medium,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
                             }
                             if (!wideLayout) {
                                 OutlinedButton(
@@ -474,9 +467,9 @@ fun GoogleAuthScreen(
                             subtitle = "Streamed loudness, 5-band EQ & bus dynamics analysis"
                         )
                         AuthFeatureBadge(
-                            icon = Icons.Default.Hub,
-                            title = "Virtual Eurorack & HyperPatcher",
-                            subtitle = "20 modular racks, 200 modules & Overpower routing"
+                            icon = Icons.Default.Code,
+                            title = "GitHub Support",
+                            subtitle = "Open-source MIT repository, issue tracking & version history"
                         )
                     }
                 }

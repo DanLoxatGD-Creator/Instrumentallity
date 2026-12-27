@@ -97,7 +97,11 @@ object ResendVerificationManager {
             .trim()
             .trim('"')
             .trimEnd('/')
-        if (raw.isBlank() || raw.startsWith("YOUR_", ignoreCase = true)) return null
+        if (
+            raw.isBlank() ||
+            raw.equals("unknown", ignoreCase = true) ||
+            raw.startsWith("YOUR_", ignoreCase = true)
+        ) return null
         val uri = runCatching { Uri.parse(raw) }.getOrNull() ?: return null
         if (!"https".equals(uri.scheme, ignoreCase = true) || uri.host.isNullOrBlank()) return null
         return raw

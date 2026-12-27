@@ -25,7 +25,7 @@
     <string name="settings_language">Idioma de Interfaz</string>
     <string name="settings_latency">Motor de Audio y Latencia</string>
     <string name="settings_midi">Controladores MIDI e Interfaces</string>
-    <string name="settings_license">Código Cerrado (Todos los derechos reservados)</string>
+    <string name="settings_license">Licencia MIT (Código Abierto)</string>
     <string name="mic_permission_rationale">Se requiere permiso de micrófono para grabación multipista.</string>
     <string name="grant_permission">Permitir Micrófono</string>
 </resources>

@@ -25,7 +25,7 @@
     <string name="settings_language">表示言語</string>
     <string name="settings_latency">オーディオエンジンとレイテンシ</string>
     <string name="settings_midi">MIDIコントローラーとI/F</string>
-    <string name="settings_license">クローズドソース (無断転載禁止)</string>
+    <string name="settings_license">MITライセンス (オープンソース)</string>
     <string name="mic_permission_rationale">マルチトラック録音にはマイク権限が必要です。</string>
     <string name="grant_permission">マイクを許可</string>
 </resources>

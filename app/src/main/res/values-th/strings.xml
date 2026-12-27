@@ -25,7 +25,7 @@
     <string name="settings_language">ภาษาอินเทอร์เฟซ</string>
     <string name="settings_latency">เอนจินเสียงและความหน่วง</string>
     <string name="settings_midi">คอนโทรลเลอร์ MIDI &amp; อินเทอร์เฟซ</string>
-    <string name="settings_license">ปิดซอร์สโค้ด (สงวนลิขสิทธิ์ทั้งหมด)</string>
+    <string name="settings_license">สัญญาอนุญาต MIT (โอเพนซอร์ส)</string>
     <string name="mic_permission_rationale">จำเป็นต้องได้รับอนุญาตใช้ไมโครโฟนเพื่อบันทึกเสียงแบบมัลติแทร็ก</string>
     <string name="grant_permission">อนุญาตไมโครโฟน</string>
 </resources>
